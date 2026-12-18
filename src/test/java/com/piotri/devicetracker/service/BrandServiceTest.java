@@ -3,7 +3,7 @@ package com.piotri.devicetracker.service;
 import com.piotri.devicetracker.fixture.BrandFixtures;
 import com.piotri.devicetracker.dto.BrandDto;
 import com.piotri.devicetracker.repository.BrandRepository;
-import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
+import com.piotri.devicetracker.exception.DomainEntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

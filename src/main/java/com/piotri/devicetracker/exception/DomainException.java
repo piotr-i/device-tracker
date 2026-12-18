@@ -1,4 +1,4 @@
-package com.piotri.devicetracker.entity.exception;
+package com.piotri.devicetracker.exception;
 
 abstract public class DomainException extends Exception {
     public DomainException(String message) {

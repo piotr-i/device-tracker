@@ -1,4 +1,4 @@
-package com.piotri.devicetracker.entity.exception;
+package com.piotri.devicetracker.exception;
 
 public class DomainRuleViolationException extends DomainException {
     public DomainRuleViolationException(String message) {

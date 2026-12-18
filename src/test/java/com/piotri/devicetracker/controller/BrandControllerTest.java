@@ -3,7 +3,7 @@ package com.piotri.devicetracker.controller;
 import com.piotri.devicetracker.dto.BrandDto;
 import com.piotri.devicetracker.fixture.BrandFixtures;
 import com.piotri.devicetracker.service.BrandService;
-import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
+import com.piotri.devicetracker.exception.DomainEntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

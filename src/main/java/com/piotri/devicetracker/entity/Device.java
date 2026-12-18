@@ -1,6 +1,6 @@
 package com.piotri.devicetracker.entity;
 
-import com.piotri.devicetracker.entity.exception.DomainRuleViolationException;
+import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.UuidGenerator;
@@ -59,7 +59,7 @@ public class Device {
     }
 
     public void updateState(DeviceState newState) throws DomainRuleViolationException {
-        if (!newState.equals(DeviceState.DELETED) && !canBeUpdated()) {
+        if (newState.equals(DeviceState.DELETED) || !canBeUpdated()) {
             throw new DomainRuleViolationException("Device state cannot be updated");
         }
         this.state = newState;

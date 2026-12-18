@@ -3,7 +3,7 @@ package com.piotri.devicetracker.domain;
 import com.piotri.devicetracker.entity.Brand;
 import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceState;
-import com.piotri.devicetracker.entity.exception.DomainRuleViolationException;
+import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import com.piotri.devicetracker.fixture.BrandFixtures;
 import com.piotri.devicetracker.fixture.DeviceFixtures;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -126,5 +126,17 @@ public class TestDeviceRules {
         assertThatThrownBy(() -> device.updateName(DeviceFixtures.DEVICE_NAME_2))
                 .isInstanceOf(DomainRuleViolationException.class);
         assertThat(device.getName()).isEqualTo(initialName);
+    }
+
+    @ParameterizedTest()
+    @EnumSource(value = DeviceState.class, names = {"AVAILABLE", "INACTIVE"})
+    void testUpdateStateFailsWhenForcingDeleted(DeviceState state) {
+        Device device = getDevice(BrandFixtures.BRAND_ENTITY_1, DeviceFixtures.DEVICE_NAME_1, state);
+        DeviceState initialState = device.getState();
+
+        assertThat(initialState).isNotEqualTo(DeviceState.DELETED);
+        assertThatThrownBy(() -> device.updateState(DeviceState.DELETED))
+                .isInstanceOf(DomainRuleViolationException.class);
+        assertThat(device.getState()).isEqualTo(initialState);
     }
 }
