@@ -1,6 +1,6 @@
 package com.piotri.devicetracker.controller;
 
-import com.piotri.devicetracker.dto.DeviceCreatedDTO;
+import com.piotri.devicetracker.dto.DeviceCreatedDto;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 public class DeviceController {
 
     @PostMapping
-    public DeviceCreatedDTO create() {
+    public DeviceCreatedDto create() {
         throw new UnsupportedOperationException("Not supported");
     }
 }
