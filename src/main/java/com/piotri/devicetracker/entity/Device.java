@@ -1,0 +1,88 @@
+package com.piotri.devicetracker.entity;
+
+import com.piotri.devicetracker.entity.exception.DomainRuleViolationException;
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.UuidGenerator;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+
+import java.time.Instant;
+import java.util.UUID;
+
+@Entity
+@Table(name = "devices")
+@AllArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Getter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class Device {
+
+    @Id
+    @GeneratedValue
+    @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    @EqualsAndHashCode.Include
+    @Column(nullable = false, updatable = false)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "brand_id", nullable = false)
+    private Brand brand;
+
+    @Column(nullable = false, unique = true, length = 100)
+    private String name;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private DeviceState state;
+
+    @CreatedDate
+    private Instant createdAt;
+
+    @CreatedBy
+    private String createdBy;
+
+    @LastModifiedDate
+    private Instant updatedAt;
+
+    @LastModifiedBy
+    private String updatedBy;
+
+    public boolean canBeUpdated() {
+        return !state.equals(DeviceState.DELETED) && !state.equals(DeviceState.IN_USE);
+    }
+
+    public boolean canBeDeleted() {
+        return !state.equals(DeviceState.DELETED) && !state.equals(DeviceState.IN_USE);
+    }
+
+    public void updateState(DeviceState newState) throws DomainRuleViolationException {
+        if (!newState.equals(DeviceState.DELETED) && !canBeUpdated()) {
+            throw new DomainRuleViolationException("Device state cannot be updated");
+        }
+        this.state = newState;
+    }
+
+    public void markDeleted() throws DomainRuleViolationException {
+        if (!canBeDeleted()) {
+            throw new DomainRuleViolationException("Device state cannot be deleted");
+        }
+        this.state = DeviceState.DELETED;
+    }
+
+    public void updateBrand(Brand newBrand) throws DomainRuleViolationException {
+        if (!canBeUpdated()) {
+            throw new DomainRuleViolationException("Device brand cannot be updated");
+        }
+        this.brand = newBrand;
+    }
+
+    public void updateName(String newName) throws DomainRuleViolationException {
+        if (!canBeUpdated()) {
+            throw new DomainRuleViolationException("Device name cannot be updated");
+        }
+        this.name = newName;
+    }
+}

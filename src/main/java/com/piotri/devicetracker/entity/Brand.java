@@ -14,12 +14,13 @@ import java.util.UUID;
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Brand {
 
     @Id
     @GeneratedValue
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
+    @EqualsAndHashCode.Include
     @Column(nullable = false, updatable = false)
     private UUID id;
 

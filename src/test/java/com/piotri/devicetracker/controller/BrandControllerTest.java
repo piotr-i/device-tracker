@@ -1,9 +1,9 @@
 package com.piotri.devicetracker.controller;
 
 import com.piotri.devicetracker.dto.BrandDto;
-import com.piotri.devicetracker.service.BrandFixtures;
+import com.piotri.devicetracker.fixture.BrandFixtures;
 import com.piotri.devicetracker.service.BrandService;
-import com.piotri.devicetracker.service.exception.DomainEntityNotFound;
+import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -53,7 +53,7 @@ public class BrandControllerTest {
     @Test
     void testGetBrandByIdDoesNotFind() throws Exception {
         when(brandService.getBrand(BrandFixtures.BRAND_ID_1)).thenThrow(
-                new DomainEntityNotFound("Brand not found")
+                new DomainEntityNotFoundException("Brand not found")
         );
 
         mockMvc.perform(get("/v1/brands/{brandId}", BrandFixtures.BRAND_ID_1))

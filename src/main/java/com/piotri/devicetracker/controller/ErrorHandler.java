@@ -1,6 +1,6 @@
 package com.piotri.devicetracker.controller;
 
-import com.piotri.devicetracker.service.exception.DomainEntityNotFound;
+import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ErrorHandler {
 
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    @ExceptionHandler(DomainEntityNotFound.class)
+    @ExceptionHandler(DomainEntityNotFoundException.class)
     public String handleDomainEntityNotFound() {
         return "Not found";
     }

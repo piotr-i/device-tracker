@@ -1,8 +1,9 @@
 package com.piotri.devicetracker.service;
 
+import com.piotri.devicetracker.fixture.BrandFixtures;
 import com.piotri.devicetracker.dto.BrandDto;
 import com.piotri.devicetracker.repository.BrandRepository;
-import com.piotri.devicetracker.service.exception.DomainEntityNotFound;
+import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -43,7 +44,7 @@ public class BrandServiceTest {
     }
 
     @Test
-    void testGetBrandReturnsResult() throws DomainEntityNotFound {
+    void testGetBrandReturnsResult() throws DomainEntityNotFoundException {
         when(brandRepository.findById(BrandFixtures.BRAND_ID_1)).thenReturn(
                 Optional.of(BrandFixtures.BRAND_ENTITY_1));
 
@@ -60,7 +61,7 @@ public class BrandServiceTest {
                 Optional.empty());
 
         assertThatThrownBy(() -> brandService.getBrand(BrandFixtures.BRAND_ID_1))
-            .isInstanceOf(DomainEntityNotFound.class);
+            .isInstanceOf(DomainEntityNotFoundException.class);
 
         verify(brandRepository, Mockito.times(1)).findById(BrandFixtures.BRAND_ID_1);
     }

@@ -3,7 +3,7 @@ package com.piotri.devicetracker.service;
 import com.piotri.devicetracker.dto.BrandDto;
 import com.piotri.devicetracker.dto.mapper.BrandMapper;
 import com.piotri.devicetracker.repository.BrandRepository;
-import com.piotri.devicetracker.service.exception.DomainEntityNotFound;
+import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -18,10 +18,10 @@ public class BrandService {
         this.brandRepository = brandRepository;
     }
 
-    public BrandDto getBrand(UUID id) throws DomainEntityNotFound {
+    public BrandDto getBrand(UUID id) throws DomainEntityNotFoundException {
         return BrandMapper.entityToBrandDto(
                 brandRepository.findById(id)
-                        .orElseThrow(() -> new DomainEntityNotFound("Brand not found"))
+                        .orElseThrow(() -> new DomainEntityNotFoundException("Brand not found"))
         );
     }
 

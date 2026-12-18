@@ -1,4 +1,4 @@
-package com.piotri.devicetracker.service;
+package com.piotri.devicetracker.fixture;
 
 import com.piotri.devicetracker.dto.BrandDto;
 import com.piotri.devicetracker.entity.Brand;

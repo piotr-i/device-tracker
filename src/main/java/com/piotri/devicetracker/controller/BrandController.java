@@ -2,7 +2,7 @@ package com.piotri.devicetracker.controller;
 
 import com.piotri.devicetracker.dto.BrandDto;
 import com.piotri.devicetracker.service.BrandService;
-import com.piotri.devicetracker.service.exception.DomainEntityNotFound;
+import com.piotri.devicetracker.entity.exception.DomainEntityNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,7 +27,7 @@ public class BrandController {
 
     @GetMapping("{brandId}")
     @ResponseStatus(HttpStatus.OK)
-    public BrandDto getById(@PathVariable UUID brandId) throws DomainEntityNotFound {
+    public BrandDto getById(@PathVariable UUID brandId) throws DomainEntityNotFoundException {
         return brandService.getBrand(brandId);
     }
 }
