@@ -1,4 +1,16 @@
 services:
+  postgres:
+    image: postgres:18
+    container_name: device-tracker-db
+    environment:
+      POSTGRES_DB: device_tracker_db
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
   app:
     build:
       context: .
@@ -6,3 +18,12 @@ services:
     container_name: device-tracker
     ports:
       - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/device_tracker_db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      - postgres
+
+volumes:
+  postgres_data:
