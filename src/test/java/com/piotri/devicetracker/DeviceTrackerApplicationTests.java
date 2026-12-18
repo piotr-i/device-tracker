@@ -1,4 +1,4 @@
-package com.piotri.DeviceTracker;
+package com.piotri.devicetracker;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
