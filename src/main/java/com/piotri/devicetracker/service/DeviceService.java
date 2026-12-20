@@ -81,13 +81,13 @@ public class DeviceService {
         if (deviceDto.name() != null) {
             device.updateName(deviceDto.name());
         }
-        if (deviceDto.state() != null) {
-            device.updateState(DeviceState.of(deviceDto.state()));
-        }
         if (deviceDto.brandId() != null && !deviceDto.brandId().equals(device.getBrand().getId())) {
             Brand newBrand = brandRepository.findById(deviceDto.brandId())
                     .orElseThrow(() -> new DomainDependencyMissing("Missing brand selected by ID"));
             device.updateBrand(newBrand);
+        }
+        if (deviceDto.state() != null) {
+            device.updateState(DeviceState.of(deviceDto.state()));
         }
 
         deviceRepository.save(device);

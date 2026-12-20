@@ -52,8 +52,12 @@ public class Device implements DeviceView {
     @LastModifiedBy
     private String updatedBy;
 
-    public boolean canBeUpdated() {
+    public boolean canNameOrBrandBeUpdated() {
         return !state.equals(DeviceState.DELETED) && !state.equals(DeviceState.IN_USE);
+    }
+
+    public boolean canStateBeUpdated() {
+        return !state.equals(DeviceState.DELETED);
     }
 
     public boolean canBeDeleted() {
@@ -61,7 +65,7 @@ public class Device implements DeviceView {
     }
 
     public void updateState(DeviceState newState) throws DomainRuleViolationException {
-        if (newState.equals(DeviceState.DELETED) || !canBeUpdated()) {
+        if (newState.equals(DeviceState.DELETED) || !canStateBeUpdated()) {
             throw new DomainRuleViolationException("Device state cannot be updated");
         }
         this.state = newState;
@@ -75,14 +79,14 @@ public class Device implements DeviceView {
     }
 
     public void updateBrand(Brand newBrand) throws DomainRuleViolationException {
-        if (!canBeUpdated()) {
+        if (!canNameOrBrandBeUpdated()) {
             throw new DomainRuleViolationException("Device brand cannot be updated");
         }
         this.brand = newBrand;
     }
 
     public void updateName(String newName) throws DomainRuleViolationException {
-        if (!canBeUpdated()) {
+        if (!canNameOrBrandBeUpdated()) {
             throw new DomainRuleViolationException("Device name cannot be updated");
         }
         this.name = newName;

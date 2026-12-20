@@ -6,6 +6,7 @@ import com.piotri.devicetracker.entity.DeviceState;
 import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import com.piotri.devicetracker.fixture.BrandFixtures;
 import com.piotri.devicetracker.fixture.DeviceFixtures;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -103,11 +104,35 @@ public class TestDeviceRules {
         assertThat(device.getState()).isEqualTo(DeviceState.IN_USE);
     }
 
+    @Test
+    void testUpdateStateSucceedsWhenInUse() throws DomainRuleViolationException {
+        Device device = getDevice(BrandFixtures.BRAND_ENTITY_1, DeviceFixtures.DEVICE_NAME_1, DeviceState.IN_USE);
 
-    @ParameterizedTest()
-    @EnumSource(value = DeviceState.class, names = {"IN_USE", "DELETED"})
-    void testUpdateFails(DeviceState state) {
-        Device device = getDevice(BrandFixtures.BRAND_ENTITY_1, DeviceFixtures.DEVICE_NAME_1, state);
+        assertThat(device.getState()).isEqualTo(DeviceState.IN_USE);
+        device.updateState(DeviceState.AVAILABLE);
+        assertThat(device.getState()).isEqualTo(DeviceState.AVAILABLE);
+    }
+
+    @Test
+    void testUpdateFailsWhenInUse() {
+        Device device = getDevice(BrandFixtures.BRAND_ENTITY_1, DeviceFixtures.DEVICE_NAME_1, DeviceState.IN_USE);
+        Brand initialBrand = device.getBrand();
+        String initialName = device.getName();
+
+        assertThat(initialBrand).isNotEqualTo(BrandFixtures.BRAND_ENTITY_2);
+        assertThatThrownBy(() -> device.updateBrand(BrandFixtures.BRAND_ENTITY_2))
+                .isInstanceOf(DomainRuleViolationException.class);
+        assertThat(device.getBrand()).isEqualTo(initialBrand);
+
+        assertThat(initialName).isNotEqualTo(DeviceFixtures.DEVICE_NAME_2);
+        assertThatThrownBy(() -> device.updateName(DeviceFixtures.DEVICE_NAME_2))
+                .isInstanceOf(DomainRuleViolationException.class);
+        assertThat(device.getName()).isEqualTo(initialName);
+    }
+
+    @Test
+    void testUpdateFailsWhenDeleted() {
+        Device device = getDevice(BrandFixtures.BRAND_ENTITY_1, DeviceFixtures.DEVICE_NAME_1, DeviceState.DELETED);
         DeviceState initialState = device.getState();
         Brand initialBrand = device.getBrand();
         String initialName = device.getName();

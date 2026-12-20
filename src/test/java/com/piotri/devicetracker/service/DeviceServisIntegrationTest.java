@@ -32,6 +32,7 @@ public class DeviceServisIntegrationTest {
     private Device availableSDevice;
     private Device deletedSDevice;
     private Device inactiveADevice;
+    private Device inUseADevice;
 
     @BeforeEach
     void setup() {
@@ -41,6 +42,7 @@ public class DeviceServisIntegrationTest {
         availableSDevice = entityManager.persist(new Device(null, samsung, "availableSDevice", DeviceState.AVAILABLE, null, null, null, null));
         deletedSDevice = entityManager.persist(new Device(null, samsung, "deletedSDevice", DeviceState.DELETED, null, null, null, null));
         inactiveADevice = entityManager.persist(new Device(null, apple, "inactiveADevice", DeviceState.INACTIVE, null, null, null, null));
+        inUseADevice = entityManager.persist(new Device(null, apple, "inUseADevice", DeviceState.IN_USE, null, null, null, null));
 
         entityManager.flush();
         entityManager.clear();
@@ -109,6 +111,25 @@ public class DeviceServisIntegrationTest {
     }
 
     @Test
+    void testUpdateDeviceTransitionsFromInUse()
+            throws DomainDependencyMissing, DomainRuleViolationException {
+        DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
+                null,
+                null,
+                DeviceStateDto.AVAILABLE
+                );
+
+        String initialName = inUseADevice.getName();
+        UUID initialBrandId = inUseADevice.getBrand().getId();
+
+        DeviceDto result = deviceService.updateDevice(inUseADevice.getId(), request);
+
+        assertThat(initialName).isEqualTo(result.name());
+        assertThat(initialBrandId).isEqualTo(result.brand().id());
+        assertThat(DeviceStateDto.AVAILABLE).isEqualTo(result.state());
+    }
+
+    @Test
     void testUpdateDeviceFailsWhenInvalidBrandId() {
         DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
                 null,
@@ -117,6 +138,18 @@ public class DeviceServisIntegrationTest {
         );
 
         assertThatThrownBy(() -> deviceService.updateDevice(inactiveADevice.getId(), request))
+                .isInstanceOf(DomainDependencyMissing.class);
+    }
+
+    @Test
+    void testUpdateDeviceFailsWhenInUse() {
+        DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
+                "Updated name",
+                samsung.getId(),
+                DeviceStateDto.AVAILABLE
+        );
+
+        assertThatThrownBy(() -> deviceService.updateDevice(inUseADevice.getId(), request))
                 .isInstanceOf(DomainDependencyMissing.class);
     }
 
@@ -140,7 +173,11 @@ public class DeviceServisIntegrationTest {
         CursorListDto<DeviceDto> result = deviceService.getList(filter, cursor, 10);
 
         assertThat(result.items()).extracting(DeviceDto::id)
-                .containsExactlyInAnyOrder(availableSDevice.getId(), inactiveADevice.getId());
+                .containsExactlyInAnyOrder(
+                        availableSDevice.getId(),
+                        inactiveADevice.getId(),
+                        inUseADevice.getId()
+                );
     }
 
     @Test
