@@ -15,8 +15,7 @@ import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.*;
 
 @IntegrationTest
 public class DeviceServisIntegrationTest {
@@ -181,7 +180,21 @@ public class DeviceServisIntegrationTest {
         );
 
         assertThatThrownBy(() -> deviceService.updateDevice(deletedSDevice.getId(), request))
-                .isInstanceOf(DomainRuleViolationException.class);
+                .isInstanceOf(DomainEntityNotFoundException.class);
+    }
+
+    @Test
+    void testDeleteDeviceSucceeds() {
+        assertThatNoException()
+                .isThrownBy(() -> deviceService.deleteDevice(inactiveADevice.getId()));
+        assertThatThrownBy(() -> deviceService.getDevice(inactiveADevice.getId()))
+                .isInstanceOf(DomainEntityNotFoundException.class);
+    }
+
+    @Test
+    void testDeleteDeviceFailsWhenStateDeleted() {
+        assertThatThrownBy(() -> deviceService.deleteDevice(deletedSDevice.getId()))
+                .isInstanceOf(DomainEntityNotFoundException.class);
     }
 
     @Test

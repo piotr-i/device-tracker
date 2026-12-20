@@ -37,6 +37,13 @@ public class DeviceController {
         return deviceService.getDevice(deviceId);
     }
 
+    @DeleteMapping("{deviceId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable UUID deviceId)
+            throws DomainEntityNotFoundException, DomainRuleViolationException {
+        deviceService.deleteDevice(deviceId);
+    }
+
     @PatchMapping("{deviceId}")
     @ResponseStatus(HttpStatus.OK)
     public DeviceDto update(@PathVariable UUID deviceId, @Valid @RequestBody DeviceUpdateRequestDto deviceDto)

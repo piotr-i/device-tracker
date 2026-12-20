@@ -83,8 +83,7 @@ public class DeviceService {
     @Transactional
     public DeviceDto updateDevice(UUID id, DeviceUpdateRequestDto deviceDto)
             throws DomainEntityNotFoundException, DomainDependencyMissingException, DomainRuleViolationException {
-        Device device = deviceRepository.findById(id)
-                .orElseThrow(() -> new DomainEntityNotFoundException("Device selected by ID not found"));
+        Device device = getDeviceForUpdate(id);
 
         if (deviceDto.name() != null) {
             device.updateName(deviceDto.name());
@@ -101,5 +100,22 @@ public class DeviceService {
         deviceRepository.save(device);
 
         return DeviceMapper.entityToDeviceDto(device);
+    }
+
+    @Transactional
+    public void deleteDevice(UUID id)
+            throws DomainEntityNotFoundException, DomainRuleViolationException {
+        Device device = getDeviceForUpdate(id);
+        device.markDeleted();
+        deviceRepository.save(device);
+    }
+
+    private Device getDeviceForUpdate(UUID id) throws DomainEntityNotFoundException {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new DomainEntityNotFoundException("Device selected by ID not found"));
+        if (device.getState().equals(DeviceState.DELETED)) {
+            throw new DomainEntityNotFoundException("Device selected by ID not found");
+        }
+        return device;
     }
 }
