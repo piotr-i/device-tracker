@@ -18,8 +18,7 @@ import java.util.List;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -64,7 +63,6 @@ public class DeviceControllerTest {
             .andExpect(status().isUnauthorized());
     }
 
-
     @Test
     void testCreateFailsWhenInvalidData() throws Exception {
         mockMvc.perform(post("/v1/devices")
@@ -77,6 +75,51 @@ public class DeviceControllerTest {
                             "name": null,
                             "brandId": "01a21244-b578-7089-8014-1401dfd8fe2d",
                             "state": "AVAILABLE"
+                        }
+                        """
+                )
+            )
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void testUpdate() throws Exception {
+        mockMvc.perform(patch("/v1/devices/" + DeviceFixtures.DEVICE_ID_1)
+                .with(csrf())
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        """
+                        {
+                            "name": "random device",
+                            "brandId": "01a21244-b578-7089-8014-1401dfd8fe2d",
+                            "state": "AVAILABLE"
+                        }
+                        """
+                )
+            )
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void testUpdateFailsWhenNoAuthToken() throws Exception {
+        mockMvc.perform(patch("/v1/devices/" + DeviceFixtures.DEVICE_ID_1)
+                .with(csrf()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void testUpdateFailsWhenInvalidData() throws Exception {
+        mockMvc.perform(patch("/v1/devices/" + DeviceFixtures.DEVICE_ID_1)
+                .with(csrf())
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        """
+                        {
+                            "name": null,
+                            "brandId": "01a21244-b578-7089-8014-1401dfd8fe2d",
+                            "state": "DELETED"
                         }
                         """
                 )

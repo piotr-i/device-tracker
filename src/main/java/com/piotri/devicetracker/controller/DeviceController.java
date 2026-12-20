@@ -3,10 +3,13 @@ package com.piotri.devicetracker.controller;
 import com.piotri.devicetracker.DeviceTrackerProperties;
 import com.piotri.devicetracker.dto.*;
 import com.piotri.devicetracker.exception.DomainDependencyMissing;
+import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import com.piotri.devicetracker.service.DeviceService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/v1/devices")
@@ -25,6 +28,13 @@ public class DeviceController {
     @ResponseStatus(HttpStatus.CREATED)
     public DeviceDto create(@Valid @RequestBody DeviceCreateRequestDto deviceDto) throws DomainDependencyMissing {
         return deviceService.createDevice(deviceDto);
+    }
+
+    @PatchMapping("{deviceId}")
+    @ResponseStatus(HttpStatus.OK)
+    public DeviceDto update(@PathVariable UUID deviceId, @Valid @RequestBody DeviceUpdateRequestDto deviceDto)
+            throws DomainDependencyMissing, DomainRuleViolationException {
+        return deviceService.updateDevice(deviceId, deviceDto);
     }
 
     @GetMapping

@@ -7,6 +7,7 @@ import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceProjection;
 import com.piotri.devicetracker.entity.DeviceState;
 import com.piotri.devicetracker.exception.DomainDependencyMissing;
+import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import com.piotri.devicetracker.repository.BrandRepository;
 import com.piotri.devicetracker.repository.DeviceRepository;
 import com.piotri.devicetracker.repository.DeviceSpecifications;
@@ -14,6 +15,8 @@ import jakarta.transaction.Transactional;
 import org.springframework.data.domain.ScrollPosition;
 import org.springframework.data.jpa.domain.PredicateSpecification;
 import org.springframework.stereotype.Service;
+
+import java.util.UUID;
 
 @Service
 public class DeviceService {
@@ -63,6 +66,29 @@ public class DeviceService {
                 null,
                 null,
                 null);
+
+        deviceRepository.save(device);
+
+        return DeviceMapper.entityToDeviceDto(device);
+    }
+
+    @Transactional
+    public DeviceDto updateDevice(UUID id, DeviceUpdateRequestDto deviceDto)
+            throws DomainDependencyMissing, DomainRuleViolationException {
+        Device device = deviceRepository.findById(id)
+                .orElseThrow(() -> new DomainDependencyMissing("Missing device selected by ID"));
+
+        if (deviceDto.name() != null) {
+            device.updateName(deviceDto.name());
+        }
+        if (deviceDto.state() != null) {
+            device.updateState(DeviceState.of(deviceDto.state()));
+        }
+        if (deviceDto.brandId() != null && !deviceDto.brandId().equals(device.getBrand().getId())) {
+            Brand newBrand = brandRepository.findById(deviceDto.brandId())
+                    .orElseThrow(() -> new DomainDependencyMissing("Missing brand selected by ID"));
+            device.updateBrand(newBrand);
+        }
 
         deviceRepository.save(device);
 

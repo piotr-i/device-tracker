@@ -6,6 +6,7 @@ import com.piotri.devicetracker.entity.Brand;
 import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceState;
 import com.piotri.devicetracker.exception.DomainDependencyMissing;
+import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,6 +71,65 @@ public class DeviceServisIntegrationTest {
 
         assertThatThrownBy(() -> deviceService.createDevice(request))
                 .isInstanceOf(DomainDependencyMissing.class);
+    }
+
+    @Test
+    void testUpdateDeviceSucceedsWhenCompleteData()
+            throws DomainDependencyMissing, DomainRuleViolationException {
+        DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
+                "Updated name",
+                samsung.getId(),
+                DeviceStateDto.AVAILABLE
+                );
+
+        DeviceDto result = deviceService.updateDevice(inactiveADevice.getId(), request);
+
+        assertThat("Updated name").isEqualTo(result.name());
+        assertThat(samsung.getId()).isEqualTo(result.brand().id());
+        assertThat(DeviceStateDto.AVAILABLE).isEqualTo(result.state());
+    }
+
+    @Test
+    void testUpdateDeviceSucceedsWhenPartialData()
+            throws DomainDependencyMissing, DomainRuleViolationException {
+        DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
+                null,
+                samsung.getId(),
+                null
+                );
+
+        String initialName = inactiveADevice.getName();
+        DeviceStateDto initialState = DeviceStateDto.of(inactiveADevice.getState());
+
+        DeviceDto result = deviceService.updateDevice(inactiveADevice.getId(), request);
+
+        assertThat(initialName).isEqualTo(result.name());
+        assertThat(request.brandId()).isEqualTo(result.brand().id());
+        assertThat(initialState).isEqualTo(result.state());
+    }
+
+    @Test
+    void testUpdateDeviceFailsWhenInvalidBrandId() {
+        DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
+                null,
+                UUID.randomUUID(),
+                null
+        );
+
+        assertThatThrownBy(() -> deviceService.updateDevice(inactiveADevice.getId(), request))
+                .isInstanceOf(DomainDependencyMissing.class);
+    }
+
+    @Test
+    void testUpdateDeviceFailsWhenStateDeleted() {
+        DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
+                "New name",
+                null,
+                null
+        );
+
+        assertThatThrownBy(() -> deviceService.updateDevice(deletedSDevice.getId(), request))
+                .isInstanceOf(DomainRuleViolationException.class);
     }
 
     @Test
