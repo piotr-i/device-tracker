@@ -2,7 +2,9 @@ package com.piotri.devicetracker.controller;
 
 import com.piotri.devicetracker.DeviceTrackerProperties;
 import com.piotri.devicetracker.dto.*;
+import com.piotri.devicetracker.exception.DomainDependencyMissing;
 import com.piotri.devicetracker.service.DeviceService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,13 +22,14 @@ public class DeviceController {
     }
 
     @PostMapping
-    public DeviceCreatedDto create() {
-        throw new UnsupportedOperationException("Not supported");
+    @ResponseStatus(HttpStatus.CREATED)
+    public DeviceDto create(@Valid @RequestBody DeviceCreateRequestDto deviceDto) throws DomainDependencyMissing {
+        return deviceService.createDevice(deviceDto);
     }
 
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public CursorListDto getDevices(DeviceFilterDto filter, CursorRequestDto cursor) {
+    public CursorListDto<DeviceDto> getDevices(DeviceFilterDto filter, CursorRequestDto cursor) {
         return deviceService.getList(filter, cursor, deviceTrackerProperties.listLimit());
     }
 }

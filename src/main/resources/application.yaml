@@ -21,6 +21,12 @@ spring:
       - classpath:db/migration
       - classpath:db/seed
 
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG
+
 device-tracker:
-  list-limit: 1
+  list-limit: 5
 

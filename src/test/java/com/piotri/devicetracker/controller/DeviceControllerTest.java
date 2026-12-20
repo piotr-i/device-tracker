@@ -4,19 +4,20 @@ import com.piotri.devicetracker.DeviceTrackerProperties;
 import com.piotri.devicetracker.dto.*;
 import com.piotri.devicetracker.fixture.DeviceFixtures;
 import com.piotri.devicetracker.service.DeviceService;
+import org.springframework.http.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -35,10 +36,52 @@ public class DeviceControllerTest {
     @Autowired
     ObjectMapper objectMapper;
 
+    @Autowired
+    DeviceTrackerProperties deviceTrackerProperties;
+
     @Test
     void testCreate() throws Exception {
-        mockMvc.perform(post("/v1/devices"))
-                .andExpect(status().is(HttpStatus.UNPROCESSABLE_CONTENT.value()));
+        mockMvc.perform(post("/v1/devices")
+                .with(csrf())
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        """
+                        {
+                            "name": "random device",
+                            "brandId": "01a21244-b578-7089-8014-1401dfd8fe2d",
+                            "state": "AVAILABLE"
+                        }
+                        """
+                )
+            )
+            .andExpect(status().isCreated());
+    }
+
+    @Test
+    void testCreateFailsWhenNoAuthToken() throws Exception {
+        mockMvc.perform(post("/v1/devices").with(csrf()))
+            .andExpect(status().isUnauthorized());
+    }
+
+
+    @Test
+    void testCreateFailsWhenInvalidData() throws Exception {
+        mockMvc.perform(post("/v1/devices")
+                .with(csrf())
+                .with(jwt())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                        """
+                        {
+                            "name": null,
+                            "brandId": "01a21244-b578-7089-8014-1401dfd8fe2d",
+                            "state": "AVAILABLE"
+                        }
+                        """
+                )
+            )
+            .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -46,14 +89,19 @@ public class DeviceControllerTest {
         DeviceFilterDto filter = new DeviceFilterDto(null, null);
         CursorRequestDto cursorRequest = new CursorRequestDto(null);
         CursorListDto<DeviceDto> devices = new CursorListDto<>(
-                List.of(DeviceFixtures.DEVICE_DTO_1, DeviceFixtures.DEVICE_DTO_2),
-                new CursorListDto.PageState(2, false, null)
+            List.of(DeviceFixtures.DEVICE_DTO_1, DeviceFixtures.DEVICE_DTO_2),
+            new CursorListDto.PageState(2, false, null)
         );
-        when(deviceService.getList(filter, cursorRequest, 1)).thenReturn(devices);
+        when(deviceService.getList(filter, cursorRequest, deviceTrackerProperties.listLimit())).thenReturn(devices);
 
-        mockMvc.perform(get("/v1/devices"))
-                .andExpect(status().is(HttpStatus.OK.value()))
-                .andExpect(content().json(objectMapper.writeValueAsString(devices)));
+        mockMvc.perform(get("/v1/devices").with(csrf()).with(jwt()))
+            .andExpect(status().isOk())
+            .andExpect(content().json(objectMapper.writeValueAsString(devices)));
     }
 
+    @Test
+    void testGetListFailsWhenNoAuthToken() throws Exception {
+        mockMvc.perform(get("/v1/devices").with(csrf()))
+            .andExpect(status().isUnauthorized());
+    }
 }

@@ -1,5 +1,6 @@
 package com.piotri.devicetracker.repository;
 
+import com.piotri.devicetracker.PersistanceConfiguration;
 import com.piotri.devicetracker.DbTest;
 import com.piotri.devicetracker.entity.Brand;
 import com.piotri.devicetracker.entity.Device;
@@ -8,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.context.annotation.Import;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

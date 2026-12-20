@@ -5,12 +5,16 @@ import com.piotri.devicetracker.dto.*;
 import com.piotri.devicetracker.entity.Brand;
 import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceState;
+import com.piotri.devicetracker.exception.DomainDependencyMissing;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
+import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @IntegrationTest
 public class DeviceServisIntegrationTest {
@@ -39,6 +43,33 @@ public class DeviceServisIntegrationTest {
 
         entityManager.flush();
         entityManager.clear();
+    }
+
+    @Test
+    void testCreateDeviceSucceeds() throws DomainDependencyMissing {
+        DeviceCreateRequestDto request = new DeviceCreateRequestDto(
+                "Test",
+                samsung.getId(),
+                DeviceStateDto.AVAILABLE
+                );
+
+        DeviceDto result = deviceService.createDevice(request);
+
+        assertThat(request.name()).isEqualTo(result.name());
+        assertThat(request.brandId()).isEqualTo(result.brand().id());
+        assertThat(request.state()).isEqualTo(result.state());
+    }
+
+    @Test
+    void testCreateDeviceFailsWhenInvalidBrandId() {
+        DeviceCreateRequestDto request = new DeviceCreateRequestDto(
+                "Test",
+                UUID.randomUUID(),
+                DeviceStateDto.AVAILABLE
+        );
+
+        assertThatThrownBy(() -> deviceService.createDevice(request))
+                .isInstanceOf(DomainDependencyMissing.class);
     }
 
     @Test

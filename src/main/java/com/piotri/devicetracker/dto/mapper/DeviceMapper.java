@@ -1,9 +1,7 @@
 package com.piotri.devicetracker.dto.mapper;
 
-import com.piotri.devicetracker.dto.CursorListDto;
-import com.piotri.devicetracker.dto.CursorRequestDto;
-import com.piotri.devicetracker.dto.DeviceDto;
-import com.piotri.devicetracker.dto.DeviceStateDto;
+import com.piotri.devicetracker.dto.*;
+import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceView;
 import org.springframework.data.domain.KeysetScrollPosition;
 import org.springframework.data.domain.ScrollPosition;
