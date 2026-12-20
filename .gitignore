@@ -7,7 +7,6 @@ build/
 
 ### ENV SETUP ###
 .env
-.env.localdev
 !.env.localdev
 
 ### STS ###
