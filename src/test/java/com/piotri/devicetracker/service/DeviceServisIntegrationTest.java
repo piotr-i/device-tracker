@@ -5,7 +5,8 @@ import com.piotri.devicetracker.dto.*;
 import com.piotri.devicetracker.entity.Brand;
 import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceState;
-import com.piotri.devicetracker.exception.DomainDependencyMissing;
+import com.piotri.devicetracker.exception.DomainDependencyMissingException;
+import com.piotri.devicetracker.exception.DomainEntityNotFoundException;
 import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,7 +50,25 @@ public class DeviceServisIntegrationTest {
     }
 
     @Test
-    void testCreateDeviceSucceeds() throws DomainDependencyMissing {
+    void testGetDeviceSucceeds() throws DomainEntityNotFoundException {
+        DeviceDto device = deviceService.getDevice(availableSDevice.getId());
+        assertThat(device.id()).isEqualTo(availableSDevice.getId());
+    }
+
+    @Test
+    void testGetDeviceFailsOnDeleted() throws DomainEntityNotFoundException {
+        assertThatThrownBy(() -> deviceService.getDevice(deletedSDevice.getId()))
+            .isInstanceOf(DomainEntityNotFoundException.class);
+    }
+
+    @Test
+    void testGetDeviceFailsOnIncorrectId() throws DomainEntityNotFoundException {
+        assertThatThrownBy(() -> deviceService.getDevice(UUID.randomUUID()))
+            .isInstanceOf(DomainEntityNotFoundException.class);
+    }
+
+    @Test
+    void testCreateDeviceSucceeds() throws DomainDependencyMissingException {
         DeviceCreateRequestDto request = new DeviceCreateRequestDto(
                 "Test",
                 samsung.getId(),
@@ -72,12 +91,12 @@ public class DeviceServisIntegrationTest {
         );
 
         assertThatThrownBy(() -> deviceService.createDevice(request))
-                .isInstanceOf(DomainDependencyMissing.class);
+                .isInstanceOf(DomainDependencyMissingException.class);
     }
 
     @Test
     void testUpdateDeviceSucceedsWhenCompleteData()
-            throws DomainDependencyMissing, DomainRuleViolationException {
+            throws DomainEntityNotFoundException, DomainDependencyMissingException, DomainRuleViolationException {
         DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
                 "Updated name",
                 samsung.getId(),
@@ -93,7 +112,7 @@ public class DeviceServisIntegrationTest {
 
     @Test
     void testUpdateDeviceSucceedsWhenPartialData()
-            throws DomainDependencyMissing, DomainRuleViolationException {
+            throws DomainEntityNotFoundException, DomainDependencyMissingException, DomainRuleViolationException {
         DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
                 null,
                 samsung.getId(),
@@ -112,7 +131,7 @@ public class DeviceServisIntegrationTest {
 
     @Test
     void testUpdateDeviceTransitionsFromInUse()
-            throws DomainDependencyMissing, DomainRuleViolationException {
+            throws DomainEntityNotFoundException, DomainDependencyMissingException, DomainRuleViolationException {
         DeviceUpdateRequestDto request = new DeviceUpdateRequestDto(
                 null,
                 null,
@@ -138,7 +157,7 @@ public class DeviceServisIntegrationTest {
         );
 
         assertThatThrownBy(() -> deviceService.updateDevice(inactiveADevice.getId(), request))
-                .isInstanceOf(DomainDependencyMissing.class);
+                .isInstanceOf(DomainDependencyMissingException.class);
     }
 
     @Test
@@ -150,7 +169,7 @@ public class DeviceServisIntegrationTest {
         );
 
         assertThatThrownBy(() -> deviceService.updateDevice(inUseADevice.getId(), request))
-                .isInstanceOf(DomainDependencyMissing.class);
+                .isInstanceOf(DomainRuleViolationException.class);
     }
 
     @Test

@@ -2,7 +2,8 @@ package com.piotri.devicetracker.controller;
 
 import com.piotri.devicetracker.DeviceTrackerProperties;
 import com.piotri.devicetracker.dto.*;
-import com.piotri.devicetracker.exception.DomainDependencyMissing;
+import com.piotri.devicetracker.exception.DomainDependencyMissingException;
+import com.piotri.devicetracker.exception.DomainEntityNotFoundException;
 import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import com.piotri.devicetracker.service.DeviceService;
 import jakarta.validation.Valid;
@@ -26,14 +27,20 @@ public class DeviceController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public DeviceDto create(@Valid @RequestBody DeviceCreateRequestDto deviceDto) throws DomainDependencyMissing {
+    public DeviceDto create(@Valid @RequestBody DeviceCreateRequestDto deviceDto) throws DomainDependencyMissingException {
         return deviceService.createDevice(deviceDto);
+    }
+
+    @GetMapping("{deviceId}")
+    @ResponseStatus(HttpStatus.OK)
+    public DeviceDto getById(@PathVariable UUID deviceId) throws DomainEntityNotFoundException {
+        return deviceService.getDevice(deviceId);
     }
 
     @PatchMapping("{deviceId}")
     @ResponseStatus(HttpStatus.OK)
     public DeviceDto update(@PathVariable UUID deviceId, @Valid @RequestBody DeviceUpdateRequestDto deviceDto)
-            throws DomainDependencyMissing, DomainRuleViolationException {
+            throws DomainEntityNotFoundException, DomainDependencyMissingException, DomainRuleViolationException {
         return deviceService.updateDevice(deviceId, deviceDto);
     }
 

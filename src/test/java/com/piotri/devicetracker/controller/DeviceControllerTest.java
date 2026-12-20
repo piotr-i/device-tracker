@@ -128,6 +128,23 @@ public class DeviceControllerTest {
     }
 
     @Test
+    void testGetById() throws Exception {
+        mockMvc.perform(get("/v1/devices/" + DeviceFixtures.DEVICE_ID_1)
+                .with(csrf())
+                .with(jwt())
+            )
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void testGetByIdFailsWhenNoAuthToken() throws Exception {
+        mockMvc.perform(get("/v1/devices/" + DeviceFixtures.DEVICE_ID_1)
+                .with(csrf()))
+            .andExpect(status().isUnauthorized());
+    }
+
+
+    @Test
     void testGetListReturnsResult() throws Exception {
         DeviceFilterDto filter = new DeviceFilterDto(null, null);
         CursorRequestDto cursorRequest = new CursorRequestDto(null);

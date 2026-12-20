@@ -6,7 +6,8 @@ import com.piotri.devicetracker.entity.Brand;
 import com.piotri.devicetracker.entity.Device;
 import com.piotri.devicetracker.entity.DeviceProjection;
 import com.piotri.devicetracker.entity.DeviceState;
-import com.piotri.devicetracker.exception.DomainDependencyMissing;
+import com.piotri.devicetracker.exception.DomainDependencyMissingException;
+import com.piotri.devicetracker.exception.DomainEntityNotFoundException;
 import com.piotri.devicetracker.exception.DomainRuleViolationException;
 import com.piotri.devicetracker.repository.BrandRepository;
 import com.piotri.devicetracker.repository.DeviceRepository;
@@ -28,6 +29,13 @@ public class DeviceService {
     public DeviceService(DeviceRepository deviceRepository, BrandRepository brandRepository) {
         this.deviceRepository = deviceRepository;
         this.brandRepository = brandRepository;
+    }
+
+    public DeviceDto getDevice(UUID id) throws DomainEntityNotFoundException {
+        return DeviceMapper.entityToDeviceDto(
+                deviceRepository.findByIdAndStateNot(id, DeviceState.DELETED)
+                        .orElseThrow(() -> new DomainEntityNotFoundException("Device selected by ID not found"))
+        );
     }
 
     public CursorListDto<DeviceDto> getList(DeviceFilterDto filter, CursorRequestDto cursor, int limit) {
@@ -53,9 +61,9 @@ public class DeviceService {
     }
 
     @Transactional
-    public DeviceDto createDevice(DeviceCreateRequestDto deviceDto) throws DomainDependencyMissing {
+    public DeviceDto createDevice(DeviceCreateRequestDto deviceDto) throws DomainDependencyMissingException {
         Brand brand = brandRepository.findById(deviceDto.brandId())
-                .orElseThrow(() -> new DomainDependencyMissing("Missing brand selected by ID"));
+                .orElseThrow(() -> new DomainDependencyMissingException("Missing brand selected by ID"));
 
         Device device = new Device(
                 null,
@@ -74,16 +82,16 @@ public class DeviceService {
 
     @Transactional
     public DeviceDto updateDevice(UUID id, DeviceUpdateRequestDto deviceDto)
-            throws DomainDependencyMissing, DomainRuleViolationException {
+            throws DomainEntityNotFoundException, DomainDependencyMissingException, DomainRuleViolationException {
         Device device = deviceRepository.findById(id)
-                .orElseThrow(() -> new DomainDependencyMissing("Missing device selected by ID"));
+                .orElseThrow(() -> new DomainEntityNotFoundException("Device selected by ID not found"));
 
         if (deviceDto.name() != null) {
             device.updateName(deviceDto.name());
         }
         if (deviceDto.brandId() != null && !deviceDto.brandId().equals(device.getBrand().getId())) {
             Brand newBrand = brandRepository.findById(deviceDto.brandId())
-                    .orElseThrow(() -> new DomainDependencyMissing("Missing brand selected by ID"));
+                    .orElseThrow(() -> new DomainDependencyMissingException("Missing brand selected by ID"));
             device.updateBrand(newBrand);
         }
         if (deviceDto.state() != null) {
